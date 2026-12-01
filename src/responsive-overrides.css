@@ -1,0 +1,103 @@
+/* StayNest responsive layout patch — layout-only overrides */
+html, body, #root { width:100%; min-height:100%; margin:0; }
+html { overflow-x:hidden; }
+body { overflow-x:hidden; }
+*, *::before, *::after { box-sizing:border-box; }
+img, svg, video, canvas { max-width:100%; }
+.app-shell { display:flex; width:100%; min-height:100vh; overflow-x:clip; }
+.sidebar { width:252px; min-width:252px; height:100vh; overflow-y:auto; overflow-x:hidden; position:fixed; inset:0 auto 0 0; }
+.main-area { width:calc(100% - 252px); min-width:0; max-width:calc(100% - 252px); margin-left:252px; flex:1 1 auto; }
+.page-content { width:100%; min-width:0; max-width:100%; padding:26px clamp(14px, 2.4vw, 32px) 40px; overflow-x:hidden; }
+.topbar { width:100%; min-width:0; gap:12px; }
+.topbar > div:first-child { min-width:0; }
+.topbar h1, .topbar p { overflow-wrap:anywhere; }
+.top-actions { min-width:0; }
+.card, .sa-page, .sa-table-card { min-width:0; max-width:100%; }
+.stats-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.form-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.dash-grid { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); }
+.stay-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.table-wrap, .sa-table-wrap { width:100%; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+table { max-width:100%; }
+input, select, textarea { max-width:100%; }
+
+/* Tablet */
+@media (max-width:1100px) {
+  .sidebar { width:218px; min-width:218px; padding:20px 12px; }
+  .main-area { width:calc(100% - 218px); max-width:calc(100% - 218px); margin-left:218px; }
+  .page-content { padding:22px 18px 34px; }
+  .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .dash-grid { grid-template-columns:minmax(0,1fr); }
+  .stay-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+/* Mobile: keep navigation vertical as a compact icon sidebar, never a horizontal top menu */
+@media (max-width:700px) {
+  .app-shell { display:flex !important; width:100%; min-height:100vh; }
+  .sidebar { position:fixed !important; inset:0 auto 0 0 !important; width:64px !important; min-width:64px !important; height:100dvh !important; padding:12px 6px !important; z-index:50; overflow-y:auto; }
+  .brand { justify-content:center; padding:4px 0 18px !important; gap:0 !important; }
+  .brand > div:not(.brand-mark) { display:none !important; }
+  .brand-mark { width:38px; height:38px; flex:0 0 38px; }
+  .nav-label, .sidebar-bottom > div:not(.profile-dot), .sidebar-bottom .icon-btn { display:none !important; }
+  .sidebar nav { display:flex !important; flex-direction:column !important; align-items:stretch; gap:7px; width:100%; overflow:visible !important; }
+  .nav-link { width:100%; min-height:44px; padding:10px 0 !important; justify-content:center; gap:0 !important; white-space:normal !important; border-radius:10px; }
+  .nav-link span { display:none !important; }
+  .nav-link svg { width:19px; height:19px; flex:0 0 19px; }
+  .nav-link.active { box-shadow:inset 3px 0 #4ca1ff; }
+  .sidebar-bottom { display:flex !important; justify-content:center; padding:12px 0 0 !important; margin-top:auto; }
+  .profile-dot { width:34px; height:34px; flex:0 0 34px; }
+  .main-area { display:block !important; width:calc(100% - 64px) !important; max-width:calc(100% - 64px) !important; min-width:0 !important; margin-left:64px !important; }
+  .topbar { min-height:70px; height:auto !important; padding:12px 13px !important; align-items:center; }
+  .topbar h1 { font-size:17px !important; line-height:1.25; }
+  .topbar p { font-size:10px !important; line-height:1.4; }
+  .top-actions { gap:7px !important; }
+  .today { display:none !important; }
+  .top-avatar { width:30px; height:30px; flex:0 0 30px; }
+  .page-content { padding:14px 12px 28px !important; width:100%; max-width:100%; overflow-x:hidden; }
+  .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:9px !important; }
+  .stat-card { min-width:0; gap:8px; padding:12px !important; }
+  .stat-icon { width:34px; height:34px; flex:0 0 34px; }
+  .stat-card b { font-size:18px !important; overflow-wrap:anywhere; }
+  .stat-card small { font-size:10px !important; }
+  .form-grid, .sa-form-grid { grid-template-columns:minmax(0,1fr) !important; }
+  .sa-full { grid-column:auto !important; }
+  .dash-grid, .stay-grid { grid-template-columns:minmax(0,1fr) !important; }
+  .welcome { flex-direction:column; align-items:flex-start; gap:12px; padding:16px !important; }
+  .welcome h2 { font-size:18px !important; }
+  .section-head, .portal-heading { flex-wrap:wrap; align-items:flex-start; }
+  .portal-hero { padding:17px !important; gap:10px; }
+  .portal-hero h2 { font-size:18px !important; }
+  .portal-search { flex-direction:column; }
+  .portal-search > * { width:100%; min-width:0; }
+  .searchbox, .searchbox input { min-width:0 !important; width:100%; }
+  .sa-header, .sa-section-head { flex-direction:column; align-items:stretch; gap:12px; }
+  .sa-stats { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:9px; }
+  .sa-stats > div { min-width:0; padding:12px; }
+  .sa-credentials { flex-direction:column; align-items:stretch; }
+  .sa-credential-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sa-modal, .modal { width:100% !important; max-width:100% !important; max-height:88dvh; padding:17px !important; }
+  .modal-backdrop, .sa-modal-backdrop { padding:10px !important; }
+  .modal-actions, .sa-modal-actions { flex-wrap:wrap; }
+  .btn, .sa-primary { max-width:100%; }
+  .property-cards { grid-template-columns:minmax(0,1fr) !important; }
+}
+
+@media (max-width:380px) {
+  .sidebar { width:56px !important; min-width:56px !important; padding-inline:4px !important; }
+  .main-area { width:calc(100% - 56px) !important; max-width:calc(100% - 56px) !important; margin-left:56px !important; }
+  .page-content { padding:11px 9px 24px !important; }
+  .topbar { padding:10px !important; }
+  .stats-grid, .sa-stats { grid-template-columns:minmax(0,1fr) !important; }
+  .card { padding:12px !important; }
+}
+/* Small tablet: retain the fixed vertical navigation instead of the legacy top strip */
+@media (max-width:850px) and (min-width:701px) {
+  .app-shell { display:flex !important; }
+  .sidebar { position:fixed !important; inset:0 auto 0 0 !important; width:190px !important; min-width:190px !important; height:100vh !important; padding:16px 10px !important; }
+  .sidebar nav { display:grid !important; overflow:visible !important; }
+  .nav-link { white-space:normal !important; }
+  .nav-link span { display:inline !important; }
+  .main-area { display:block !important; width:calc(100% - 190px) !important; max-width:calc(100% - 190px) !important; margin-left:190px !important; }
+  .page-content { padding:18px 14px 30px !important; }
+}

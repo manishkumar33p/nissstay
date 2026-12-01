@@ -1,0 +1,21 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() { return request.auth != null; }
+    function profile() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data;
+    }
+    function activeTenant(ownerId) {
+      return signedIn() && profile().status == 'Active'
+        && ((profile().role == 'owner' && request.auth.uid == ownerId)
+        || (profile().role == 'employee' && profile().ownerId == ownerId));
+    }
+    match /companies/{ownerId}/bookings/{bookingId}/{fileName} {
+      allow read: if activeTenant(ownerId);
+      allow create: if activeTenant(ownerId)
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png)|application/pdf');
+      allow update, delete: if false;
+    }
+  }
+}

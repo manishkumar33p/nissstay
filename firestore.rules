@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function profileExists() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function myProfile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function activeUser() { return profileExists() && myProfile().status == 'Active'; }
+    function isSuperAdmin() { return activeUser() && myProfile().role == 'superadmin' && myProfile().email == 'manishkumar33p@gmail.com'; }
+    function isTenantMember(ownerId) {
+      return activeUser() && ((request.auth.uid == ownerId && myProfile().role == 'owner') || (myProfile().role == 'employee' && myProfile().ownerId == ownerId));
+    }
+    function validOwnerInvite(uid) {
+      return exists(/databases/$(database)/documents/ownerInvites/$(uid))
+        && get(/databases/$(database)/documents/ownerInvites/$(uid)).data.email == request.resource.data.email
+        && get(/databases/$(database)/documents/ownerInvites/$(uid)).data.role == 'owner';
+    }
+    function validEmployeeInvite(uid) {
+      return exists(/databases/$(database)/documents/employeeInvites/$(uid))
+        && get(/databases/$(database)/documents/employeeInvites/$(uid)).data.email == request.resource.data.email
+        && get(/databases/$(database)/documents/employeeInvites/$(uid)).data.role == 'employee';
+    }
+
+    match /ownerInvites/{uid} {
+      allow create: if isSuperAdmin() && request.resource.data.uid == uid && request.resource.data.role == 'owner';
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow delete: if isSuperAdmin();
+      allow update: if false;
+    }
+    match /employeeInvites/{uid} {
+      allow create: if activeUser() && myProfile().role == 'owner' && request.resource.data.uid == uid && request.resource.data.ownerId == request.auth.uid && request.resource.data.role == 'employee';
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow delete: if activeUser() && myProfile().role == 'owner';
+      allow update: if false;
+    }
+
+    match /users/{uid} {
+      allow read: if activeUser() && (request.auth.uid == uid || isSuperAdmin() || (myProfile().role == 'owner' && resource.data.role == 'employee' && resource.data.ownerId == request.auth.uid));
+      allow create: if (isSuperAdmin() && request.resource.data.role == 'owner' && request.resource.data.status == 'Active')
+        || (signedIn() && request.auth.uid == uid && request.resource.data.role == 'owner' && request.resource.data.status == 'Active' && validOwnerInvite(uid))
+        || (signedIn() && request.auth.uid == uid && request.resource.data.role == 'employee' && request.resource.data.status == 'Active' && validEmployeeInvite(uid));
+      allow update: if (isSuperAdmin() && resource.data.role == 'owner' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && request.resource.data.status in ['Active', 'Inactive'])
+        || (activeUser() && myProfile().role == 'owner' && resource.data.role == 'employee' && resource.data.ownerId == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && request.resource.data.status in ['Active', 'Inactive']);
+      allow delete: if false;
+    }
+    match /companies/{ownerId} {
+      allow read: if isTenantMember(ownerId) || isSuperAdmin();
+      allow create: if (isSuperAdmin() && request.resource.data.ownerId == ownerId)
+        || (signedIn() && request.auth.uid == ownerId && request.resource.data.ownerId == ownerId && exists(/databases/$(database)/documents/ownerInvites/$(ownerId)) && get(/databases/$(database)/documents/ownerInvites/$(ownerId)).data.role == 'owner');
+      allow update: if isTenantMember(ownerId) || (isSuperAdmin() && resource.data.ownerId == ownerId);
+      allow delete: if false;
+    }
+  }
+}
