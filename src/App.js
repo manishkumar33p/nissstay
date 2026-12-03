@@ -2,7 +2,10 @@ import React, { useEffect, useState } from "react";
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, createUserWithEmailAndPassword, deleteUser, getAuth } from "firebase/auth";
 import { collection, doc, getDoc, onSnapshot, query, where, writeBatch, arrayUnion, updateDoc } from "firebase/firestore";
 import { initializeApp, getApps } from "firebase/app";
-import { LogOut, Building2, LayoutDashboard, BedDouble, CalendarCheck, Users, UserRoundCog, Search } from "lucide-react";
+// import { LogOut, Building2, LayoutDashboard, BedDouble, CalendarCheck, Users, UserRoundCog, Search } from "lucide-react";
+
+import { Menu, X, LogOut, Building2, LayoutDashboard, BedDouble, CalendarCheck, Users, UserRoundCog, Search } from "lucide-react";
+
 import { auth, db, firebaseConfig } from "./firebase";
 import Dashboard from "./components/Dashboard/Dashboard";
 import Properties from "./components/Properties/Properties";
@@ -39,6 +42,7 @@ export default function App() {
   const [page, setPage] = useState("Dashboard");
   const [loading, setLoading] = useState(true);
   const [appError, setAppError] = useState("");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => onAuthStateChanged(auth, async (firebaseUser) => {
     setLoading(true); setAppError(""); setUser(firebaseUser);
@@ -191,5 +195,127 @@ export default function App() {
     {visiblePage === "Customer Portal" && <CustomerPortal {...companyData} setBookings={(v) => patchData((p) => ({ bookings: typeof v === "function" ? v(p.bookings) : v }))} setRooms={(v) => patchData((p) => ({ rooms: typeof v === "function" ? v(p.rooms) : v }))} />}
   </>;
 
-  return <div className="app-shell"><aside className="sidebar"><div className="brand"><div className="brand-mark"><Building2 size={22} /></div><div><b>StayNest</b><small>HOTEL & PG CRM</small></div></div><div className="nav-label">{isOwner ? "OWNER WORKSPACE" : "EMPLOYEE WORKSPACE"}</div><nav>{pages.map((item) => { const Icon = navIcons[item]; return <button key={item} className={`nav-link ${visiblePage === item ? "active" : ""}`} onClick={() => setPage(item)}><Icon size={18} /><span>{navTitles[item]}</span></button>; })}</nav><div className="sidebar-bottom"><div className="profile-dot">{(profile.ownerName || profile.name || profile.businessName || "SN").slice(0, 2).toUpperCase()}</div><div><b>{isOwner ? profile.ownerName : employee?.name}</b><small>{isOwner ? `${profile.businessType} Owner` : employee?.role || "Employee"}</small></div><button className="icon-btn" title="Logout" onClick={logout}><LogOut size={17} /></button></div></aside><main className="main-area"><header className="topbar"><div><h1>{titles[visiblePage][0]}</h1><p>{titles[visiblePage][1]}</p></div><div className="top-actions"><span className="today">{profile.businessName || "StayNest"}</span><div className="top-avatar">{isOwner ? "O" : "E"}</div></div></header><div className="page-content">{!isOwner && <div className="card" style={{ padding: 14, marginBottom: 16 }}><b>Employee access:</b> You are signed in as {employee?.name}. Your access is limited to the employee workspace.</div>}{content}</div></main></div>;
+  // return <div className="app-shell"><aside className="sidebar"><div className="brand"><div className="brand-mark"><Building2 size={22} /></div><div><b>StayNest</b><small>HOTEL & PG CRM</small></div></div><div className="nav-label">{isOwner ? "OWNER WORKSPACE" : "EMPLOYEE WORKSPACE"}</div><nav>{pages.map((item) => { const Icon = navIcons[item]; return <button key={item} className={`nav-link ${visiblePage === item ? "active" : ""}`} onClick={() => setPage(item)}><Icon size={18} /><span>{navTitles[item]}</span></button>; })}</nav><div className="sidebar-bottom"><div className="profile-dot">{(profile.ownerName || profile.name || profile.businessName || "SN").slice(0, 2).toUpperCase()}</div><div><b>{isOwner ? profile.ownerName : employee?.name}</b><small>{isOwner ? `${profile.businessType} Owner` : employee?.role || "Employee"}</small></div><button className="icon-btn" title="Logout" onClick={logout}><LogOut size={17} /></button></div></aside><main className="main-area"><header className="topbar"><div><h1>{titles[visiblePage][0]}</h1><p>{titles[visiblePage][1]}</p></div><div className="top-actions"><span className="today">{profile.businessName || "StayNest"}</span><div className="top-avatar">{isOwner ? "O" : "E"}</div></div></header><div className="page-content">{!isOwner && <div className="card" style={{ padding: 14, marginBottom: 16 }}><b>Employee access:</b> You are signed in as {employee?.name}. Your access is limited to the employee workspace.</div>}{content}</div></main></div>;
+
+return (
+  <div className="app-shell">
+
+    {mobileMenuOpen && (
+      <button
+        className="mobile-menu-overlay"
+        aria-label="Close menu"
+        onClick={() => setMobileMenuOpen(false)}
+      />
+    )}
+
+    <aside className={`sidebar ${mobileMenuOpen ? "mobile-open" : ""}`}>
+
+      <div className="brand">
+        <div className="brand-mark">
+          <Building2 size={22} />
+        </div>
+        <div>
+          <b>StayNest</b>
+          <small>HOTEL & PG CRM</small>
+        </div>
+      </div>
+
+      <div className="nav-label">
+        {isOwner ? "OWNER WORKSPACE" : "EMPLOYEE WORKSPACE"}
+      </div>
+
+      <nav>
+        {pages.map((item) => {
+          const Icon = navIcons[item];
+
+          return (
+            <button
+              key={item}
+              className={`nav-link ${visiblePage === item ? "active" : ""}`}
+              onClick={() => {
+                setPage(item);
+                setMobileMenuOpen(false);
+              }}
+            >
+              <Icon size={18} />
+              <span>{navTitles[item]}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      <div className="sidebar-bottom">
+        <div className="profile-dot">
+          {(profile.ownerName || profile.name || profile.businessName || "SN")
+            .slice(0, 2).toUpperCase()}
+        </div>
+
+        <div className="sidebar-user-info">
+          <b>{isOwner ? profile.ownerName : employee?.name}</b>
+          <small>
+            {isOwner
+              ? `${profile.businessType} Owner`
+              : employee?.role || "Employee"}
+          </small>
+        </div>
+
+        <button
+          className="icon-btn sidebar-logout"
+          title="Logout"
+          onClick={logout}
+        >
+          <LogOut size={17} />
+          <span>Logout</span>
+        </button>
+      </div>
+
+    </aside>
+
+    <main className="main-area">
+
+      <header className="topbar">
+
+        <button
+          className="mobile-menu-button"
+          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+        >
+          {mobileMenuOpen ? <X size={23} /> : <Menu size={23} />}
+        </button>
+
+        <div>
+          <h1>{titles[visiblePage][0]}</h1>
+          <p>{titles[visiblePage][1]}</p>
+        </div>
+
+        <div className="top-actions">
+          <span className="today">
+            {profile.businessName || "StayNest"}
+          </span>
+          <div className="top-avatar">
+            {isOwner ? "O" : "E"}
+          </div>
+        </div>
+
+      </header>
+
+      <div className="page-content">
+        {!isOwner && (
+          <div
+            className="card"
+            style={{ padding: 14, marginBottom: 16 }}
+          >
+            <b>Employee access:</b> You are signed in as {employee?.name}.
+            Your access is limited to the employee workspace.
+          </div>
+        )}
+
+        {content}
+      </div>
+
+    </main>
+  </div>
+);
+
+
 }

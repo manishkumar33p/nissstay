@@ -101,3 +101,258 @@ input, select, textarea { max-width:100%; }
   .main-area { display:block !important; width:calc(100% - 190px) !important; max-width:calc(100% - 190px) !important; margin-left:190px !important; }
   .page-content { padding:18px 14px 30px !important; }
 }
+
+
+
+/* =====================================
+   StayNest Mobile Hamburger Navigation
+   ===================================== */
+
+.mobile-menu-button {
+  display: none;
+}
+
+.mobile-menu-overlay {
+  display: none;
+}
+
+@media (max-width: 700px) {
+
+  .app-shell {
+    display: block !important;
+    width: 100% !important;
+    min-height: 100vh !important;
+    overflow-x: clip !important;
+  }
+
+  /* Mobile Sidebar Drawer */
+  .sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    width: 270px !important;
+    min-width: 270px !important;
+    height: 100dvh !important;
+    padding: 20px 15px !important;
+    z-index: 1001 !important;
+    background: #09284f !important;
+    transform: translateX(-100%) !important;
+    transition: transform 0.28s ease !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow-y: auto !important;
+    box-shadow: none !important;
+  }
+
+  .sidebar.mobile-open {
+    transform: translateX(0) !important;
+    box-shadow: 8px 0 30px rgba(0,0,0,0.20) !important;
+  }
+
+  .brand {
+    justify-content: flex-start !important;
+    padding: 4px 6px 25px !important;
+    gap: 11px !important;
+  }
+
+  .brand > div:not(.brand-mark) {
+    display: block !important;
+  }
+
+  .brand-mark {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  .nav-label {
+    display: block !important;
+  }
+
+  .sidebar nav {
+    display: grid !important;
+    flex-direction: column !important;
+    gap: 7px !important;
+    width: 100% !important;
+    overflow: visible !important;
+  }
+
+  .nav-link {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    padding: 12px !important;
+    gap: 12px !important;
+    white-space: nowrap !important;
+  }
+
+  .nav-link span {
+    display: inline !important;
+    font-size: 13px !important;
+  }
+
+  .nav-link svg {
+    display: block !important;
+  }
+
+  /* Owner / Employee Profile and Logout */
+  .sidebar-bottom {
+    display: flex !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    gap: 10px !important;
+    margin-top: auto !important;
+    padding: 17px 5px 8px !important;
+    border-top: 1px solid #24466b !important;
+  }
+
+  .sidebar-bottom .profile-dot {
+    display: grid !important;
+    flex: 0 0 34px !important;
+  }
+
+  .sidebar-user-info {
+    display: block !important;
+    flex: 1 !important;
+    min-width: 0 !important;
+    color: white !important;
+  }
+
+  .sidebar-user-info b {
+    color: white !important;
+    font-size: 11px !important;
+  }
+
+  .sidebar-user-info small {
+    display: block !important;
+    color: #a9c0dc !important;
+  }
+
+  .sidebar-logout {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    background: #164879 !important;
+    color: white !important;
+    padding: 9px !important;
+    border-radius: 8px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .sidebar-logout span {
+    display: inline !important;
+    font-size: 11px !important;
+  }
+
+  /* Background overlay */
+  .mobile-menu-overlay {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    border: 0 !important;
+    background: rgba(0,0,0,0.48) !important;
+    z-index: 1000 !important;
+  }
+
+  /* Main Content */
+  .main-area {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+  }
+
+  .topbar {
+    display: flex !important;
+    gap: 10px !important;
+    align-items: center !important;
+    padding: 12px !important;
+  }
+
+  .mobile-menu-button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    height: 40px !important;
+    border: 1px solid #e1e8f0 !important;
+    border-radius: 9px !important;
+    background: #ffffff !important;
+    color: #09284f !important;
+    cursor: pointer !important;
+  }
+
+  .topbar > div:first-child {
+    flex: 1 !important;
+    min-width: 0 !important;
+  }
+
+  .top-actions {
+    flex-shrink: 0 !important;
+  }
+
+  .page-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+}
+
+/* FINAL FIX: Show mobile profile and logout */
+
+@media (max-width: 700px) {
+
+  .sidebar.mobile-open .sidebar-bottom {
+    display: flex !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 15px 5px !important;
+    margin-top: auto !important;
+    border-top: 1px solid #24466b !important;
+  }
+
+  .sidebar.mobile-open .sidebar-bottom .profile-dot {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+  }
+
+  .sidebar.mobile-open .sidebar-bottom .sidebar-user-info {
+    display: block !important;
+    flex: 1 !important;
+    min-width: 0 !important;
+    color: white !important;
+  }
+
+  .sidebar.mobile-open .sidebar-bottom .sidebar-user-info b,
+  .sidebar.mobile-open .sidebar-bottom .sidebar-user-info small {
+    display: block !important;
+    color: white !important;
+  }
+
+  .sidebar.mobile-open .sidebar-bottom .sidebar-logout {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    color: white !important;
+    background: #164879 !important;
+    border: 1px solid #41658b !important;
+    padding: 9px 10px !important;
+    border-radius: 8px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .sidebar.mobile-open .sidebar-bottom .sidebar-logout span {
+    display: inline !important;
+    color: white !important;
+  }
+}
